@@ -47,11 +47,18 @@
 <header class="masthead" data-header>
   <div class="wrap masthead-inner">
     <a class="mast-name" href="/" aria-label="{{ site.name }} — home"><span class="mast-small">Commissioner</span><span class="mast-big">Dr. Dennis Wamalwa</span></a>
-    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-nav-toggle><span>Menu</span></button>
-    <nav class="nav" aria-label="Main" data-nav>
-      {% set links = [("/work/", "Register"), ("/impact/", "Route"), ("/profile/", "Commissioner"), ("/media/", "Media"), ("/gallery/", "Photographs"), ("/press/", "Press")] %}
-      {% for href, label in links %}<a href="{{ href }}"{% if page_url.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-      <a class="nav-cta" href="/engage/">Invite →</a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" data-nav-toggle><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="nav-toggle-text" data-nav-label>Menu</span></button>
+    <nav class="nav" id="site-nav" aria-label="Main" data-nav>
+      {% set links = [("/work/", "Register", "All " ~ stats.engagements ~ " entries, newest first"), ("/impact/", "Route", "Map, calendar and dockets"), ("/profile/", "Commissioner", "Biography and service record"), ("/media/", "Media", "Coverage, interviews, audio"), ("/gallery/", "Photographs", "Contact sheets from the field"), ("/press/", "Press", "Bios and photos to download")] %}
+      <ul class="nav-list">
+        {% for href, label, desc in links %}<li><a href="{{ href }}"{% if page_url.startswith(href) %} aria-current="page"{% endif %}><span class="nav-no">0{{ loop.index }}</span><span class="nav-label">{{ label }}</span><span class="nav-desc">{{ desc }}</span></a></li>{% endfor %}
+      </ul>
+      <a class="nav-cta" href="/engage/"><span>Invite</span> <span class="nav-cta-long">the Commissioner</span> <span aria-hidden="true">→</span></a>
+      <div class="nav-quick">
+        <a href="https://wa.me/{{ site.contact.whatsapp }}" rel="noopener">{{ icon("whatsapp") }} WhatsApp</a>
+        <a href="tel:{{ site.contact.phones[0] | replace(' ', '') }}">{{ icon("phone") }} Call the office</a>
+      </div>
+      <p class="nav-foot">Entries {{ "%03d" | format(stats.engagements) }} · Last entry {{ latest.date_human }}</p>
     </nav>
   </div>
 </header>

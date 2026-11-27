@@ -13,11 +13,13 @@
   <div class="wrap">
     <form class="filters" role="search" data-filters>
       <label class="search">{{ icon("search") }}<span class="sr">Search the register</span><input type="search" name="q" placeholder="Search — prison, intersex, Garissa…" autocomplete="off"></label>
+      <div class="filter-strip">
       <label><span class="sr">Type</span><select name="kind"><option value="">Any type</option>{% for k in kinds if kinds_count[k] %}<option>{{ k }}</option>{% endfor %}</select></label>
       <label><span class="sr">Docket</span><select name="theme"><option value="">Any docket</option>{% for t, n in themes.most_common() %}<option value="{{ t }}">{{ t }} ({{ n }})</option>{% endfor %}</select></label>
       <label><span class="sr">County</span><select name="county"><option value="">Any county</option>{% for c in counties | sort %}<option>{{ c }}</option>{% endfor %}</select></label>
       <label><span class="sr">Country</span><select name="country"><option value="">Any country</option>{% for c in countries | sort %}<option>{{ c }}</option>{% endfor %}</select></label>
       <label><span class="sr">Year</span><select name="year"><option value="">Any year</option>{% for y, n in years | reverse %}<option>{{ y }}</option>{% endfor %}</select></label>
+      </div>
     </form>
     <p class="filter-status" aria-live="polite"><span data-count-label>{{ posts | length }} entries</span><button type="button" class="link-btn" data-reset hidden>Clear</button></p>
   </div>

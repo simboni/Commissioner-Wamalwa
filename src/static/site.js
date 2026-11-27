@@ -6,18 +6,23 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function all(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
 
-  /* Mobile menu */
-  var toggle = doc.querySelector("[data-nav-toggle]");
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      var open = !doc.body.classList.contains("nav-open");
-      doc.body.classList.toggle("nav-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    });
+  /* Mobile menu: a sheet that opens under the sticky bar */
+  var toggle = doc.querySelector("[data-nav-toggle]"), nav = doc.querySelector("[data-nav]");
+  var header = doc.querySelector("[data-header]"), navLabel = doc.querySelector("[data-nav-label]");
+  function setMenu(open) {
+    if (open) root.style.setProperty("--nav-top", Math.max(0, header.getBoundingClientRect().bottom) + "px");
+    doc.body.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    if (navLabel) navLabel.textContent = open ? "Close" : "Menu";
+    if (open) { var first = nav.querySelector("a"); if (first) first.focus({ preventScroll: true }); }
+  }
+  if (toggle && nav && header) {
+    toggle.addEventListener("click", function () { setMenu(!doc.body.classList.contains("nav-open")); });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
     doc.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && doc.body.classList.contains("nav-open")) toggle.click();
+      if (e.key === "Escape" && doc.body.classList.contains("nav-open")) { setMenu(false); toggle.focus(); }
     });
+    window.addEventListener("resize", function () { if (innerWidth >= 1080 && doc.body.classList.contains("nav-open")) setMenu(false); });
   }
 
   /* Counters */
