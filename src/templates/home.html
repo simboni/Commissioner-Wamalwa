@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, img, card, place %}
+{% block body_class %}page-home{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-intro">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>{{ site.title }}</p>
+      <h1 class="hero-title">On the ground.<br><em>On the record.</em></h1>
+    </div>
+    <div class="hero-facts">
+      <p class="hero-lede">{{ site.promise }}</p>
+      <dl class="record">
+        <div><dt>Engagements documented</dt><dd data-count="{{ stats.engagements }}">{{ stats.engagements }}</dd></div>
+        <div><dt>Counties reached</dt><dd data-count="{{ stats.counties }}">{{ stats.counties }}</dd></div>
+        <div><dt>Countries</dt><dd data-count="{{ stats.countries }}">{{ stats.countries }}</dd></div>
+        <div><dt>Years of service</dt><dd><span data-count="{{ stats.years_service }}">{{ stats.years_service }}</span>+</dd></div>
+      </dl>
+      <div class="hero-cta">
+        <a class="btn btn--gold" href="/work/">See the work {{ icon("arrow") }}</a>
+        <a class="btn btn--ghost" href="/engage/">Invite to speak</a>
+      </div>
+    </div>
+    <div class="hero-feed" aria-label="Latest from the field">
+      <p class="feed-label"><span class="live" aria-hidden="true"></span>Latest from the field</p>
+      <article class="lead">
+        <a class="card-link" href="{{ lead.url }}" aria-label="{{ lead.title }}"></a>
+        <div class="lead-media">{{ img(lead.cover, "", "(min-width: 1000px) 46vw, 100vw", eager=True) }}</div>
+        <div class="lead-body">
+          <div class="card-meta"><span class="kind kind--{{ lead.kind_icon }}">{{ icon(lead.kind_icon) }}{{ lead.kind }}</span><time datetime="{{ lead.date }}">{{ lead.date_human }}</time>{{ place(lead) }}</div>
+          <h2>{{ lead.title }}</h2>
+        </div>
+      </article>
+      <div class="side">
+        {% for p in side %}
+        <article class="mini">
+          <a class="card-link" href="{{ p.url }}" aria-label="{{ p.title }}"></a>
+          <div class="mini-media">{{ img(p.cover, "", "160px", max_w=480) }}</div>
+          <div><div class="card-meta"><time datetime="{{ p.date }}">{{ p.date_human }}</time>{{ place(p) }}</div><h3>{{ p.title }}</h3></div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ticker" aria-label="Where the work has been">
+  <div class="ticker-track">
+    {% for _ in range(2) %}<div class="ticker-row"{% if loop.index == 2 %} aria-hidden="true"{% endif %}>
+      {% for name, n in counties.most_common() %}<a href="/work/?county={{ name | urlencode }}">{{ icon("pin") }}{{ name }} <b>{{ n }}</b></a>{% endfor %}
+      {% for name, n in countries.most_common() %}<a href="/work/?country={{ name | urlencode }}">{{ icon("globe") }}{{ name }} <b>{{ n }}</b></a>{% endfor %}
+    </div>{% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <header class="section-head">
+      <div><p class="kicker">The work</p><h2>Recent engagements</h2></div>
+      <a class="more" href="/work/">All {{ stats.engagements }} engagements {{ icon("arrow") }}</a>
+    </header>
+    <div class="grid-cards">
+      {% for p in more %}{{ card(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--ink">
+  <div class="wrap impact-grid">
+    <div>
+      <p class="kicker">Impact &amp; reach</p>
+      <h2>Present in {{ stats.counties }} of Kenya's 47 counties</h2>
+      <p class="lede">Every tile is a county. The darker the gold, the more documented work there — prisons monitored, communities heard, cases followed up. Tap a county to see what happened there.</p>
+      <div class="intl">
+        <h3>{{ icon("globe") }} Beyond Kenya — {{ stats.countries }} countries</h3>
+        <ul class="chips">{% for name, n in countries.most_common() %}<li><a href="/work/?country={{ name | urlencode }}">{{ name }}<b>{{ n }}</b></a></li>{% endfor %}</ul>
+      </div>
+      <a class="btn btn--gold" href="/impact/">Explore the impact {{ icon("arrow") }}</a>
+    </div>
+    <div>{% include "_map.html" %}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <header class="section-head">
+      <div><p class="kicker">Focus areas</p><h2>Where the Commissioner puts the time</h2></div>
+    </header>
+    <div class="focus-grid">
+      {% for f in focus %}
+      <a class="focus" href="/work/?theme={{ f.theme | urlencode }}">
+        <span class="focus-n">{{ f.count }}</span>
+        <h3>{{ f.name }}</h3>
+        <p>{{ f.text }}</p>
+        {% if f.latest %}<span class="focus-latest">Latest: {{ f.latest.title }}</span>{% endif %}
+        <span class="focus-go">{{ f.count }} engagements {{ icon("arrow") }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="wrap profile-teaser">
+    <figure class="portrait">{{ img(site.portrait, site.portrait_alt, "(min-width: 900px) 40vw, 100vw") }}</figure>
+    <div>
+      <p class="kicker">The Commissioner</p>
+      <blockquote class="pull">“{{ site.quote_long }}”</blockquote>
+      <p>{{ site.bio_short }}</p>
+      <ul class="roles">{% for r in site.roles %}<li><b>{{ r.role }}</b><span>{{ r.org }}</span></li>{% endfor %}</ul>
+      <dl class="record record--light">
+        {% for r in site.record[:3] %}<div><dd>{{ r.value }}</dd><dt>{{ r.label }}</dt></div>{% endfor %}
+      </dl>
+      <a class="btn btn--ink" href="/profile/">Full profile {{ icon("arrow") }}</a>
+    </div>
+  </div>
+</section>
+
+{% if audio_post %}
+<section class="section">
+  <div class="wrap voice">
+    <div class="voice-media">{{ img(audio_post.cover, "", "(min-width: 900px) 40vw, 100vw", max_w=960) }}</div>
+    <div>
+      <p class="kicker">{{ icon("mic") }} In his voice</p>
+      <h2>{{ audio_post.title }}</h2>
+      <p>{{ audio_post.excerpt }}</p>
+      <audio controls preload="none" src="/{{ audio_post.audio }}"></audio>
+      <p><a class="more" href="/media/">Media &amp; interviews {{ icon("arrow") }}</a></p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Bring the Commission's work to your county, institution or forum.</h2>
+      <p>Speaking invitations, partnerships, monitoring requests and media interviews.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn--gold" href="/engage/">Invite to speak {{ icon("arrow") }}</a>
+      <a class="btn btn--ghost" href="https://wa.me/{{ site.contact.whatsapp }}" rel="noopener">{{ icon("whatsapp") }} WhatsApp</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

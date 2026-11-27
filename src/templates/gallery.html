@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, img %}
+{% block body_class %}page-gallery{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Gallery</p>
+    <h1>{{ gallery | length }} photographs from the field</h1>
+    <p class="lede">Every photograph links back to the engagement it came from.</p>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="wrap masonry" data-gallery>
+    {% for g in gallery %}
+    {% set pic = picture(g.img, "(min-width: 1000px) 25vw, 50vw", 960) %}
+    <figure class="m-item">
+      <a href="{{ pic.src }}" data-lightbox data-caption="{{ g.post.title }}" data-story="{{ g.post.url }}" data-date="{{ g.post.date_human }}">{{ img(g.img, g.post.title, "(min-width: 1000px) 25vw, 50vw", max_w=960) }}</a>
+      <figcaption><a href="{{ g.post.url }}">{{ g.post.title }}</a></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+<div class="lightbox" data-lightbox-box hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button type="button" class="lb-close" data-lb-close aria-label="Close">{{ icon("close") }}</button>
+  <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label="Previous photo">{{ icon("arrow-left") }}</button>
+  <figure><img alt="" data-lb-img><figcaption><span data-lb-cap></span> <a data-lb-link href="#">Read the story {{ icon("arrow") }}</a></figcaption></figure>
+  <button type="button" class="lb-nav lb-next" data-lb-next aria-label="Next photo">{{ icon("arrow") }}</button>
+</div>
+{% endblock %}

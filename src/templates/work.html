@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, card %}
+{% block body_class %}page-work{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">The work</p>
+    <h1>{{ stats.engagements }} engagements. {{ stats.counties }} counties. {{ stats.countries }} countries.</h1>
+    <p class="lede">Every field visit, convening, statement and interview — dated, placed and searchable. Filter by what matters to you.</p>
+  </div>
+</section>
+<section class="filters-wrap" data-work>
+  <div class="wrap">
+    <form class="filters" role="search" data-filters>
+      <label class="search">{{ icon("search") }}<span class="sr">Search the work</span><input type="search" name="q" placeholder="Search: prison, intersex, Garissa…" autocomplete="off"></label>
+      <label><span class="sr">Type</span><select name="kind"><option value="">All types</option>{% for k in kinds if kinds_count[k] %}<option>{{ k }}</option>{% endfor %}</select></label>
+      <label><span class="sr">Focus</span><select name="theme"><option value="">All focus areas</option>{% for t, n in themes.most_common() %}<option value="{{ t }}">{{ t }} ({{ n }})</option>{% endfor %}</select></label>
+      <label><span class="sr">County</span><select name="county"><option value="">All counties</option>{% for c in counties | sort %}<option>{{ c }}</option>{% endfor %}</select></label>
+      <label><span class="sr">Country</span><select name="country"><option value="">All countries</option>{% for c in countries | sort %}<option>{{ c }}</option>{% endfor %}</select></label>
+      <label><span class="sr">Year</span><select name="year"><option value="">All years</option>{% for y, n in years | reverse %}<option>{{ y }}</option>{% endfor %}</select></label>
+    </form>
+    <p class="filter-status" aria-live="polite"><span data-count-label>{{ posts | length }} engagements</span> <button type="button" class="link-btn" data-reset hidden>Clear filters</button></p>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="wrap">
+    {% for year, group in posts | groupby("year") | reverse %}
+    <div class="year-group" data-year-group>
+      <h2 class="year-head"><span>{{ year }}</span><small>{{ group | length }} engagements</small></h2>
+      <div class="grid-cards">{% for p in group %}{{ card(p) }}{% endfor %}</div>
+    </div>
+    {% endfor %}
+    <p class="empty" data-empty hidden>Nothing matches those filters yet. <button type="button" class="link-btn" data-reset>Clear filters</button></p>
+  </div>
+</section>
+<script type="application/json" id="work-index">{{ index_json | safe }}</script>
+{% endblock %}

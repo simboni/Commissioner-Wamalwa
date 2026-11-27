@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, img, card %}
+{% block body_class %}page-media{% endblock %}
+{% block main %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Media</p>
+    <h1>Interviews, coverage and voice</h1>
+    <p class="lede">The Commissioner on radio, television and in print — and what others have reported about the work.</p>
+  </div>
+</section>
+{% if audio_post %}
+<section class="section section--tight">
+  <div class="wrap voice voice--boxed">
+    <div class="voice-media">{{ img(audio_post.cover, "", "(min-width: 900px) 40vw, 100vw", max_w=960) }}</div>
+    <div>
+      <p class="kicker">{{ icon("mic") }} Listen</p>
+      <h2><a href="{{ audio_post.url }}">{{ audio_post.title }}</a></h2>
+      <p>{{ audio_post.excerpt }}</p>
+      <audio controls preload="none" src="/{{ audio_post.audio }}"></audio>
+    </div>
+  </div>
+</section>
+{% endif %}
+<section class="section">
+  <div class="wrap">
+    <header class="section-head"><div><p class="kicker">In the press</p><h2>External coverage</h2></div></header>
+    <ul class="coverage">
+      {% for c in coverage %}
+      <li><a href="{{ c.url }}" rel="noopener" target="_blank"><span class="outlet">{{ c.outlet }}</span><span class="cov-title">{{ c.title }}</span>{% if c.date %}<time datetime="{{ c.date }}">{{ c.date | human_date }}</time>{% endif %}{{ icon("arrow") }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% if media_posts %}
+<section class="section section--paper">
+  <div class="wrap">
+    <header class="section-head"><div><p class="kicker">Media engagements</p><h2>On air and on the record</h2></div><a class="more" href="/work/?kind=Media">All media {{ icon("arrow") }}</a></header>
+    <div class="grid-cards">{% for p in media_posts[:9] %}{{ card(p) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <div><h2>Journalists and producers</h2><p>Bios, official photographs and media contact in one place.</p></div>
+    <div class="cta-actions"><a class="btn btn--gold" href="/press/">Open the press kit {{ icon("arrow") }}</a></div>
+  </div>
+</section>
+{% endblock %}

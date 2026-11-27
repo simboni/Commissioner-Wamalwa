@@ -1,0 +1,83 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en-KE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="theme-color" content="#0E1726">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:type" content="{{ og_type or 'website' }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ og_image }}">
+<meta property="og:locale" content="en_KE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="twitter:image" content="{{ og_image }}">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="{{ site.name }} — The Work" href="/feed.xml">
+<link rel="preload" href="/static/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css?v={{ v }}">
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org", "@type": "Person", "name": site.full_name, "jobTitle": site.title,
+  "worksFor": {"@type": "GovernmentOrganization", "name": "Kenya National Commission on Human Rights", "url": "https://www.knchr.org"},
+  "url": base + "/", "image": base + "/" + site.portrait, "description": site.bio_short,
+  "alumniOf": ["The University of Manchester", "Masinde Muliro University of Science and Technology"],
+  "knowsAbout": site.research
+} | tojson }}</script>
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="{{ site.name }} — home">
+      <span class="brand-mark" aria-hidden="true">DW</span>
+      <span class="brand-text"><b>{{ site.name }}</b><small>{{ site.short_title }}</small></span>
+    </a>
+    <nav class="nav" aria-label="Main" data-nav>
+      {% set links = [("/work/", "The Work"), ("/impact/", "Impact"), ("/profile/", "Profile"), ("/media/", "Media"), ("/gallery/", "Gallery"), ("/press/", "Press")] %}
+      {% for href, label in links %}<a href="{{ href }}"{% if page_url.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      <a class="btn btn--gold nav-cta" href="/engage/">Invite to speak</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-nav-toggle>{{ icon("menu", "i-open") }}{{ icon("close", "i-close") }}</button>
+  </div>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <a class="brand brand--light" href="/"><span class="brand-mark" aria-hidden="true">DW</span><span class="brand-text"><b>{{ site.name }}</b><small>{{ site.title }}</small></span></a>
+      <p>{{ site.promise }}</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <h2>Explore</h2>
+      <a href="/work/">The Work</a><a href="/impact/">Impact &amp; reach</a><a href="/profile/">Profile</a><a href="/media/">Media</a><a href="/gallery/">Gallery</a>
+    </nav>
+    <nav class="footer-nav" aria-label="Engage">
+      <h2>Engage</h2>
+      <a href="/engage/">Invite to speak</a><a href="/engage/#partner">Partner</a><a href="/press/">Press kit</a><a href="/feed.xml">RSS feed</a>
+    </nav>
+    <div class="footer-contact">
+      <h2>Office</h2>
+      <p>{{ site.contact.office }}<br>{{ site.contact.hours }}</p>
+      <p>{% for ph in site.contact.phones[:2] %}<a href="tel:{{ ph | replace(' ', '') }}">{{ ph }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <span>© {{ year_now }} {{ site.name }}. All rights reserved.</span>
+    <span>A society that enjoys human rights and fundamental freedoms.</span>
+  </div>
+</footer>
+<script src="/static/site.js?v={{ v }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

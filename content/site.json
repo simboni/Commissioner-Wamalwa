@@ -1,0 +1,66 @@
+{
+  "site_url": "https://www.drdenniswamalwa.co.ke",
+  "name": "Dr. Dennis Wamalwa",
+  "full_name": "Commissioner Dr. Dennis Nyongesa Wamalwa, PhD",
+  "title": "Commissioner, Kenya National Commission on Human Rights",
+  "short_title": "Commissioner · KNCHR",
+  "tagline": "On the ground. On the record.",
+  "promise": "Equal rights for every person — turned into action, policy and protection in the communities that need it most.",
+  "portrait": "assets/img/com6-1.png",
+  "portrait_alt": "Commissioner Dr. Dennis Wamalwa addressing an audience beneath the Kenya National Commission on Human Rights banner",
+  "quote": "Intersex rights are human rights.",
+  "quote_long": "As a Commissioner of Human Rights in Kenya, I have faced numerous challenges — but also incredible moments of fulfilment.",
+  "contact": {
+    "email": "",
+    "whatsapp": "254733780000",
+    "phones": ["020 271 7900", "020 271 7908", "0733 780 000", "0724 256 448"],
+    "office": "Kenya National Commission on Human Rights, Nairobi",
+    "hours": "Mon–Fri, 8:00am – 5:00pm"
+  },
+  "social": {},
+  "bio_short": "Dr. Dennis Wamalwa, PhD, is a Commissioner with the Kenya National Commission on Human Rights (KNCHR) and Vice-Chairperson of the Intersex Persons Society of Kenya (IPSK). A governance expert, gender specialist, mental-health consultant and human rights defender with more than 20 years of service across Kenya and Africa.",
+  "bio_long": [
+    "Dr. Dennis Wamalwa, PhD, is a Commissioner with the Kenya National Commission on Human Rights (KNCHR), the constitutional body under Article 59 responsible for promoting and protecting human rights and equality. He also serves as a Board Member and Vice-Chairperson of the Intersex Persons Society of Kenya (IPSK).",
+    "A governance expert, community organiser, social-justice advocate, gender specialist and human rights defender, he brings more than 20 years of experience as a lecturer, trainer, researcher and mental-health and psychosocial well-being consultant — working with international, national and local NGOs, corporates, government, health and religious institutions.",
+    "He is an associate research consultant with the AFRIBA Research Consortium and a member of Honor and Diligence Support Service, an international consortium of counsellors and psychologists offering remote psychological support across Africa. He is a registered member of the Kenya Counsellors and Psychologists Association with Associate Counsellor Supervisor status.",
+    "He holds a PhD in Peace and Conflict Studies (MMUST) and an MA in Counselling Studies from the University of Manchester, has authored 20 peer-reviewed publications, and has supervised 25+ postgraduate scholars to completion."
+  ],
+  "roles": [
+    {"role": "Commissioner", "org": "Kenya National Commission on Human Rights (KNCHR)", "note": "Constitutional commission under Article 59 safeguarding rights and equality."},
+    {"role": "Vice-Chairperson & Board Member", "org": "Intersex Persons Society of Kenya (IPSK)", "note": "Advancing recognition, protection and inclusion of intersex persons."},
+    {"role": "Associate Research Consultant", "org": "AFRIBA Research Consortium", "note": "Evidence for social change in Africa."},
+    {"role": "Counsellor & Supervisor", "org": "Kenya Counsellors and Psychologists Association", "note": "Associate Counsellor Supervisor status."}
+  ],
+  "career": [
+    {"years": "2021 – Present", "role": "Mental-Health & Psychosocial Consultant", "org": "Honor and Diligence", "detail": "Remote psychological counselling to survivors of the Palma attack across Africa, and worldwide mental-health support and talks."},
+    {"years": "2015 – 2021", "role": "Part-time Lecturer", "org": "MMUST, Africa Nazarene & MKU", "detail": "Lecturing and supervising Bachelor's and Master's students; mentoring students toward holistic mental well-being."},
+    {"years": "2020", "role": "COVID-19 National Response", "org": "Red Cross & Ministry of Health", "detail": "Trained frontline health workers on Psychological First Aid; coordinated counselling across quarantine centres and supervised clinical teams."},
+    {"years": "2019", "role": "Psychosocial Counsellor & Trainer", "org": "Peace Brigades International", "detail": "Supported staff under distressful conditions, including rehabilitation of victims of political torture."},
+    {"years": "2017 – 2018", "role": "Consultant", "org": "IREX (Washington DC), SAFE Program Africa", "detail": "Designed and delivered psychosocial safety training for human rights defenders, journalists and lawyers across East Africa and the Horn."},
+    {"years": "2007 – 2010", "role": "Lead Psychologist", "org": "Independent Medico-Legal Unit (IMLU)", "detail": "Supported torture victims of police brutality during the Mt Elgon 'Okoa Maisha' interventions; prison counselling and staff debriefing."},
+    {"years": "2005 – 2016", "role": "Senior Psychological Counsellor", "org": "Médecins Sans Frontières (MSF-B)", "detail": "Led emergency preparedness and response, trauma interventions, SGBV and disaster-survivor support — including the 2009 Sachangwan tragedy."},
+    {"years": "2000 – 2005", "role": "Team Leader & Counsellor", "org": "GOAL Street Program", "detail": "Counselled, reintegrated and reconciled over 250 children with their families across Kenya."}
+  ],
+  "education": [
+    {"award": "PhD, Peace & Conflict Studies", "school": "Masinde Muliro University of Science & Technology (MMUST)", "years": "2008 – 2016"},
+    {"award": "MA, Counselling Studies", "school": "The University of Manchester, UK", "years": "2005 – 2007"},
+    {"award": "Higher Diploma in Counselling", "school": "Kenya Association of Professional Counsellors (KAPC)", "years": "2001 – 2002"},
+    {"award": "Certificate in Counselling", "school": "Amani Counselling Centre & Training Institute", "years": "2000"}
+  ],
+  "research": ["Peacebuilding & conflict transformation", "Post-conflict reconstruction", "Counselling & trauma intervention", "Governance & electoral reform", "HIV disclosure & public health", "Anti-corruption"],
+  "record": [
+    {"value": "20+", "label": "years of human-rights and psychosocial service"},
+    {"value": "1,101", "label": "victims verified for reparations by the Commission (April 2026)"},
+    {"value": "250+", "label": "children reunited with their families (GOAL Street Program)"},
+    {"value": "20", "label": "peer-reviewed publications"},
+    {"value": "25+", "label": "postgraduate scholars supervised to completion"}
+  ],
+  "focus": [
+    {"name": "Intersex rights", "theme": "Intersex rights", "text": "Ending harmful medical practices and discrimination; legal recognition, visibility and family support."},
+    {"name": "Justice & reparations", "theme": "Justice & reparations", "text": "Victim-centred reparations, verification and accountability for past violations."},
+    {"name": "Mental health", "theme": "Mental health", "text": "Psychosocial well-being as a right — in communities, workplaces and correctional facilities."},
+    {"name": "Dignity in detention", "theme": "Detention & policing", "text": "Monitoring prisons and police custody; humane treatment and accountability."},
+    {"name": "Disability & albinism", "theme": "Disability & albinism", "text": "Barrier-free education, work and healthcare; safety and inclusion for persons with albinism."},
+    {"name": "Children & older persons", "theme": "Children & youth", "text": "A safe childhood and a dignified old age — protection at both ends of life."}
+  ]
+}

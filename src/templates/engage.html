@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block body_class %}page-engage{% endblock %}
+{% block main %}
+<section class="page-hero page-hero--ink">
+  <div class="wrap">
+    <p class="kicker">Engage</p>
+    <h1>Invite the Commissioner</h1>
+    <p class="lede">Speaking engagements, partnerships, community dialogues, monitoring visits and media interviews. Tell us what you have in mind — your request goes straight to the office.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap engage-grid">
+    <form class="engage-form" data-engage data-whatsapp="{{ site.contact.whatsapp }}" data-email="{{ site.contact.email }}">
+      <fieldset class="pick">
+        <legend>What would you like?</legend>
+        {% for v in ["Speaking invitation", "Partnership", "Community dialogue", "Media interview", "Meeting request"] %}
+        <label><input type="radio" name="type" value="{{ v }}"{% if loop.first %} checked{% endif %}><span>{{ v }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <div class="field-row">
+        <label class="field"><span>Your name</span><input name="name" required autocomplete="name"></label>
+        <label class="field"><span>Organisation</span><input name="org" autocomplete="organization"></label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Date (if known)</span><input name="date" type="date"></label>
+        <label class="field"><span>County / venue</span><input name="where" placeholder="e.g. Kakamega, Masinde Muliro University"></label>
+      </div>
+      <label class="field"><span>Details</span><textarea name="msg" rows="5" required placeholder="Topic, audience, expected number of participants…"></textarea></label>
+      <div class="form-actions">
+        <button class="btn btn--gold" type="submit" data-via="whatsapp">{{ icon("whatsapp") }} Send via WhatsApp</button>
+        {% if site.contact.email %}<button class="btn btn--outline" type="submit" data-via="email">{{ icon("mail") }} Send by email</button>{% endif %}
+      </div>
+      <p class="note">Your message opens in WhatsApp{% if site.contact.email %} or your email app{% endif %}, ready to send — nothing is stored on this website.</p>
+    </form>
+    <aside class="engage-aside">
+      <div class="aside-box" id="partner">
+        <h2>Partner on the work</h2>
+        <p>County governments, universities, civil society and development partners working on {{ site.focus | map(attribute="name") | map("lower") | join(", ") }}.</p>
+      </div>
+      <div class="aside-box">
+        <h2>Office</h2>
+        <p>{{ site.contact.office }}<br>{{ site.contact.hours }}</p>
+        <ul class="contact-list">
+          {% for ph in site.contact.phones %}<li>{{ icon("phone") }}<a href="tel:{{ ph | replace(' ', '') }}">{{ ph }}</a></li>{% endfor %}
+        </ul>
+      </div>
+      <div class="aside-box aside-box--ink">
+        <h2>Reporting a violation?</h2>
+        <p>Complaints about human-rights violations are handled by the Commission's complaints desk, which keeps a formal record and follows up.</p>
+        <a class="btn btn--gold btn--sm" href="https://www.knchr.org" rel="noopener" target="_blank">Go to KNCHR {{ icon("arrow") }}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

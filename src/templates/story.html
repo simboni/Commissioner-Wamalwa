@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, img, card %}
+{% block body_class %}page-story{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org", "@type": "NewsArticle", "headline": p.title, "datePublished": p.date,
+  "image": [og_image], "description": p.excerpt, "mainEntityOfPage": canonical,
+  "author": {"@type": "Person", "name": site.full_name, "url": base + "/profile/"},
+  "publisher": {"@type": "Person", "name": site.name, "url": base + "/"},
+  "contentLocation": (p.counties + p.countries) | join(", ") or "Kenya", "keywords": p.themes | join(", ")
+} | tojson }}</script>
+{% endblock %}
+{% block main %}
+<article>
+  <header class="story-hero">
+    <div class="wrap story-head">
+      <a class="back" href="/work/">{{ icon("arrow-left") }} All work</a>
+      <div class="card-meta card-meta--lg">
+        <span class="kind kind--{{ p.kind_icon }}">{{ icon(p.kind_icon) }}{{ p.kind }}</span>
+        <time datetime="{{ p.date }}">{{ icon("calendar") }}{{ p.date_human }}</time>
+        <span>{{ icon("clock") }}{{ p.read_min }} min read</span>
+      </div>
+      <h1>{{ p.title }}</h1>
+      {% if p.counties or p.countries %}
+      <ul class="chips chips--places">
+        {% for c in p.counties %}<li><a href="/work/?county={{ c | urlencode }}">{{ icon("pin") }}{{ c }}</a></li>{% endfor %}
+        {% for c in p.countries %}<li><a href="/work/?country={{ c | urlencode }}">{{ icon("globe") }}{{ c }}</a></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% if p.photo %}<figure class="wrap story-cover{% if p.cover_w < 900 %} story-cover--small{% endif %}">{{ img(p.cover, p.title, "(min-width: 1100px) 1040px, 100vw", eager=True) }}</figure>{% endif %}
+  </header>
+  <div class="wrap story-layout">
+    <div class="prose">
+      {% if p.audio and '<audio' not in p.body_html %}<div class="audio-box">{{ icon("mic") }}<div><b>Listen</b><audio controls preload="none" src="/{{ p.audio }}"></audio></div></div>{% endif %}
+      {{ p.body_html | safe }}
+    </div>
+    <aside class="story-aside">
+      <div class="aside-box">
+        <h2>Share</h2>
+        {% set share_url = canonical | urlencode %}{% set share_text = p.title | urlencode %}
+        <div class="share">
+          <a href="https://wa.me/?text={{ share_text }}%20{{ share_url }}" rel="noopener" target="_blank" aria-label="Share on WhatsApp">{{ icon("whatsapp") }}</a>
+          <a href="https://x.com/intent/post?text={{ share_text }}&amp;url={{ share_url }}" rel="noopener" target="_blank" aria-label="Share on X">{{ icon("x") }}</a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url }}" rel="noopener" target="_blank" aria-label="Share on LinkedIn">{{ icon("linkedin") }}</a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" rel="noopener" target="_blank" aria-label="Share on Facebook">{{ icon("facebook") }}</a>
+          <button type="button" data-copy="{{ canonical }}" aria-label="Copy link">{{ icon("link") }}</button>
+        </div>
+      </div>
+      {% if p.themes %}
+      <div class="aside-box">
+        <h2>Focus</h2>
+        <ul class="chips">{% for t in p.themes %}<li><a href="/work/?theme={{ t | urlencode }}">{{ t }}</a></li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+      <div class="aside-box aside-box--ink">
+        <h2>Invite the Commissioner</h2>
+        <p>To your county, institution or forum.</p>
+        <a class="btn btn--gold btn--sm" href="/engage/">Get in touch {{ icon("arrow") }}</a>
+      </div>
+    </aside>
+  </div>
+  <nav class="wrap pager" aria-label="More stories">
+    {% if older %}<a class="pager-prev" href="{{ older.url }}"><small>{{ icon("arrow-left") }} Earlier</small><span>{{ older.title }}</span></a>{% else %}<span></span>{% endif %}
+    {% if newer %}<a class="pager-next" href="{{ newer.url }}"><small>Later {{ icon("arrow") }}</small><span>{{ newer.title }}</span></a>{% endif %}
+  </nav>
+</article>
+{% if related %}
+<section class="section section--paper">
+  <div class="wrap">
+    <header class="section-head"><div><p class="kicker">Related work</p><h2>More on {{ p.themes[0] | lower }}</h2></div><a class="more" href="/work/?theme={{ p.themes[0] | urlencode }}">See all {{ icon("arrow") }}</a></header>
+    <div class="grid-cards">{% for q in related %}{{ card(q) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
