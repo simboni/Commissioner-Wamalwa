@@ -1,0 +1,21 @@
+# Commissioner Wamalwa website: its own compose project ("wamalwa").
+# One small container that serves the built files in ../dist on port 80, reachable only on the
+# shared "edge" network (no ports are published on the server). The edge proxy (edge-caddy)
+# forwards commissionerwamalwa.co.ke to it. Nothing here touches any other project.
+name: wamalwa
+
+services:
+  web:
+    image: caddy:2-alpine          # same image the edge already uses, so nothing new to download
+    container_name: wamalwa-web
+    restart: unless-stopped
+    volumes:
+      - ../dist:/srv:ro
+      - ./site.Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
+    name: edge

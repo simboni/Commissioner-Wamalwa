@@ -1,0 +1,14 @@
+# Copied to /srv/edge/sites/wamalwa.caddy. Only these domains; no global options.
+commissionerwamalwa.co.ke {
+	reverse_proxy wamalwa-web:80
+}
+
+www.commissionerwamalwa.co.ke {
+	redir https://commissionerwamalwa.co.ke{uri} permanent
+}
+
+# Old domain: enable this only AFTER its DNS has been moved from Netlify to this server,
+# otherwise Caddy keeps retrying a certificate it cannot get (harmless, but noisy).
+# commrdrdenniswamalwa.co.ke, www.commrdrdenniswamalwa.co.ke {
+# 	redir https://commissionerwamalwa.co.ke{uri} permanent
+# }

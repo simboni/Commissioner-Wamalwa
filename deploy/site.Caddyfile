@@ -1,24 +1,29 @@
-# Add these blocks to the end of the existing Caddyfile (new blocks only; leave the others as they are).
-# Caddy gets the HTTPS certificates automatically.
-
-www.commissionerwamalwa.co.ke, commrdrdenniswamalwa.co.ke, www.commrdrdenniswamalwa.co.ke {
-	redir https://commissionerwamalwa.co.ke{uri} permanent
+# Inside the wamalwa-web container: serve the static site on plain HTTP port 80.
+# HTTPS and certificates are handled by edge-caddy in front of it.
+{
+	auto_https off
+	admin off
 }
 
-commissionerwamalwa.co.ke {
-	root * /srv/wamalwa/dist
-	encode gzip
+:80 {
+	root * /srv
+	encode zstd gzip
+
 	header {
 		X-Content-Type-Options nosniff
 		X-Frame-Options SAMEORIGIN
 		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		Content-Security-Policy "default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+		-Server
 	}
 	@immutable path /static/* /media/*
 	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	file_server
+
 	handle_errors {
 		rewrite * /404.html
 		file_server
 	}
-	file_server
 }

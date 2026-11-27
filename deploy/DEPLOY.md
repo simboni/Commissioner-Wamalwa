@@ -1,23 +1,27 @@
-# Launching the new site on our own server (no Netlify)
+# Deploying on the Contabo server (alongside the other apps)
 
-The site is plain files in `dist/`. Hosting it takes **one new folder and one new site entry** on
-the server. No existing app, container or site is changed.
+How this server works: `edge-caddy` (project `/srv/edge`) owns ports 80/443 and loads one file per
+site from `/srv/edge/sites/*.caddy`. Each app runs in its own container on the `edge` network.
 
-## 0. Look first (read-only, changes nothing)
+This site adds exactly three things, and changes nothing that exists:
+
+| New | What it is |
+|---|---|
+| `/srv/wamalwa` | This repo; the built site is in `/srv/wamalwa/dist` |
+| container `wamalwa-web` | `caddy:2-alpine` serving `dist/` on the `edge` network, no published ports |
+| `/srv/edge/sites/wamalwa.caddy` | The site entry for the edge proxy (main edge Caddyfile untouched) |
+
+Never needed: restarting `edge-caddy`, `docker compose` in `/srv/edge`, or rebooting.
+
+## 1. Checks (read-only)
 
 ```sh
-ssh root@169.58.127.122
-ss -ltnp | grep -E ':(80|443) '      # which program owns the web ports
-docker ps --format '{{.Names}}  {{.Ports}}'
-ls /etc/nginx/sites-enabled 2>/dev/null; ls /etc/caddy 2>/dev/null
+ls /srv/edge/sites
+grep -rl "commissionerwamalwa" /srv/edge/ || echo "domain not used yet: good"
+docker ps --format '{{.Names}}' | grep -x wamalwa-web || echo "name free: good"
 ```
 
-- `nginx` owns ports 80/443 → follow **A**.
-- `caddy` owns them → follow **B**.
-- A Docker container owns them → stop here and send the output; the site entry then goes into that
-  container's config, and we do it together so nothing else is affected.
-
-## 1. Get the code and build (same for A and B)
+## 2. Code and build
 
 ```sh
 git clone https://github.com/simboni/Commissioner-Wamalwa.git /srv/wamalwa
@@ -25,53 +29,58 @@ cd /srv/wamalwa && git checkout claude/statesman-revamp
 sh deploy/build.sh
 ```
 
-`build.sh` runs the generator inside a temporary `python:3.11-slim` container and removes it when
-done. Nothing is installed on the server.
-
-## 2A. nginx
+## 3. Check the site's own config in a throwaway container, then start it
 
 ```sh
-cp /srv/wamalwa/deploy/nginx-site.conf /etc/nginx/sites-available/commissionerwamalwa
-ln -s /etc/nginx/sites-available/commissionerwamalwa /etc/nginx/sites-enabled/
-nginx -t && systemctl reload nginx          # reload only if the test says "ok"
-certbot --nginx -d commissionerwamalwa.co.ke -d www.commissionerwamalwa.co.ke   # HTTPS
-# Add the old domain once its DNS points here too:
-# certbot --nginx -d commrdrdenniswamalwa.co.ke -d www.commrdrdenniswamalwa.co.ke
+docker run --rm -v /srv/wamalwa/deploy/site.Caddyfile:/etc/caddy/Caddyfile:ro caddy:2-alpine \
+  caddy validate --config /etc/caddy/Caddyfile
+docker compose -f /srv/wamalwa/deploy/compose.yml up -d
+docker exec edge-caddy wget -qO- http://wamalwa-web/ | head -c 120; echo
 ```
 
-## 2B. Caddy
+The last line should print the start of the homepage HTML. That proves the edge can reach the site.
 
-Append `deploy/Caddyfile.snippet` to the end of `/etc/caddy/Caddyfile`, then:
+## 4. Add the site to the edge: validate, then reload (no restart)
 
 ```sh
-caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+cp /srv/wamalwa/deploy/edge-site.caddy /srv/edge/sites/wamalwa.caddy
+if docker exec edge-caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
+  docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile && echo "LIVE"
+else
+  rm /srv/edge/sites/wamalwa.caddy; echo "Config rejected; file removed, nothing changed"
+fi
 ```
 
-## 3. DNS (at Truehost)
+If validation fails, the file is taken back out straight away, so a later edge restart can never trip
+over it.
 
-For **commissionerwamalwa.co.ke**:
+## 5. DNS (Truehost) for commissionerwamalwa.co.ke
 
 | Type | Name | Value |
 |---|---|---|
 | A | `@` | `169.58.127.122` |
 | A | `www` | `169.58.127.122` |
 
-## 4. Old domain (commrdrdenniswamalwa.co.ke)
+Caddy obtains the HTTPS certificate by itself once DNS points here (usually within an hour).
 
-Its nameservers currently point to Netlify, which has no records, so it shows nothing. Move its
-nameservers back to Truehost and add the same two A records (`@` and `www` → `169.58.127.122`). The
-server then forwards every old address to the new domain, e.g.
-`commrdrdenniswamalwa.co.ke/blog/x.html` → `commissionerwamalwa.co.ke/work/x/`. Keep it renewed for a
-year or two so links already shared on WhatsApp and in the press keep working.
-
-## Updating the site later
-
-Add a file under `content/work/` (see `docs/REVAMP-PLAN.md`), push, then on the server:
+## Updating the site
 
 ```sh
 sh /srv/wamalwa/deploy/build.sh
 ```
 
-## Domain
+That pulls new content and rebuilds `dist/`; the running container serves the new files at once.
+No restart is needed.
 
-The site is built for `https://commissionerwamalwa.co.ke` (`content/site.json → site_url`).
+## Undo everything
+
+```sh
+rm /srv/edge/sites/wamalwa.caddy
+docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+docker compose -f /srv/wamalwa/deploy/compose.yml down
+```
+
+## Old domain (later)
+
+Move `commrdrdenniswamalwa.co.ke` nameservers from Netlify back to Truehost, add the same two A records,
+uncomment its block in `/srv/edge/sites/wamalwa.caddy`, then run the step 4 validate/reload again.
