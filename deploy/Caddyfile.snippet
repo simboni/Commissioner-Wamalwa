@@ -1,6 +1,11 @@
-# Add this block to the existing Caddyfile (new block only; leave other blocks as they are).
-# Caddy gets the HTTPS certificate automatically.
-drdenniswamalwa.co.ke, www.drdenniswamalwa.co.ke {
+# Add these blocks to the end of the existing Caddyfile (new blocks only; leave the others as they are).
+# Caddy gets the HTTPS certificates automatically.
+
+www.commissionerwamalwa.co.ke, commrdrdenniswamalwa.co.ke, www.commrdrdenniswamalwa.co.ke {
+	redir https://commissionerwamalwa.co.ke{uri} permanent
+}
+
+commissionerwamalwa.co.ke {
 	root * /srv/wamalwa/dist
 	encode gzip
 	header {

@@ -178,10 +178,12 @@ def image_width(path: str) -> int:
 
 
 # --------------------------------------------------------------------------- body rewriting
-def rewrite_body(body: str, slugs: set[str]) -> str:
+def rewrite_body(body: str, slugs: set[str], base: str = "") -> str:
     """Point old relative links at the new structure; lazy-load images."""
     def fix_url(u: str) -> str:
-        u = u.strip()
+        u = re.sub(r"^https?://(?:www\.)?commrdrdenniswamalwa\.co\.ke/?", "/", u.strip())  # old domain -> internal
+        if u.startswith("/") and re.match(r"^/(?:blog|news)/", u):
+            u = ".." + u
         m = re.match(r"^(?:\.\./)*(?:blog|news)/([^/#?]+)\.html(#.*)?$", u)
         if m and m.group(1) in slugs:
             return f"/work/{m.group(1)}/" + (m.group(2) or "")
@@ -192,6 +194,8 @@ def rewrite_body(body: str, slugs: set[str]) -> str:
         return u
 
     body = re.sub(r'(src|href)="([^"]+)"', lambda m: f'{m.group(1)}="{fix_url(m.group(2))}"', body)
+    if base:  # old domain mentioned in text -> the new address
+        body = re.sub(r"https?://(?:www\.)?commrdrdenniswamalwa\.co\.ke/?", base + "/", body)
     body = re.sub(r"<img(?![^>]*loading=)", '<img loading="lazy" decoding="async"', body)
     # Links that never worked online (files on someone's laptop) become plain text.
     body = re.sub(r'<a [^>]*href="/Users/[^"]*"[^>]*>(.*?)</a>', r"\1", body, flags=re.S)
@@ -222,7 +226,7 @@ def main() -> None:
         p["read_min"] = max(1, round(p["words"] / 220))
         p["kind_icon"] = KIND_ICON.get(p["kind"], "pen")
         p["cover_w"] = image_width(p["cover"]) if p["cover"] else 0
-        p["body_html"] = rewrite_body(p["body"], slugs)
+        p["body_html"] = rewrite_body(p["body"], slugs, base)
         p["intl"] = bool(p["countries"])
         p["photo"] = bool(p["cover"]) and not p["cover"].lower().endswith(".svg") and (ROOT / p["cover"]).exists()
 

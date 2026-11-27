@@ -173,7 +173,7 @@ including the lead photograph (before gzip on the server).
 
 ## 7. Open items for the client
 
-- **New domain** — suggested: `drdenniswamalwa.co.ke` (or `.com`). Set in `content/site.json → site_url`.
+- **Domain** — decided: `commissionerwamalwa.co.ke` (old `commrdrdenniswamalwa.co.ke` forwards to it).
 - **Contact email** — the old site's contact form was a demo and never sent messages anywhere.
   We need a real email address (and confirm the WhatsApp number) for `site.json → contact`.
 - **Social links** — X / Facebook / LinkedIn / YouTube handles.

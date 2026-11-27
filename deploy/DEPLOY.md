@@ -31,10 +31,12 @@ done. Nothing is installed on the server.
 ## 2A. nginx
 
 ```sh
-cp /srv/wamalwa/deploy/nginx-site.conf /etc/nginx/sites-available/drdenniswamalwa
-ln -s /etc/nginx/sites-available/drdenniswamalwa /etc/nginx/sites-enabled/
+cp /srv/wamalwa/deploy/nginx-site.conf /etc/nginx/sites-available/commissionerwamalwa
+ln -s /etc/nginx/sites-available/commissionerwamalwa /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx          # reload only if the test says "ok"
-certbot --nginx -d drdenniswamalwa.co.ke -d www.drdenniswamalwa.co.ke   # HTTPS
+certbot --nginx -d commissionerwamalwa.co.ke -d www.commissionerwamalwa.co.ke   # HTTPS
+# Add the old domain once its DNS points here too:
+# certbot --nginx -d commrdrdenniswamalwa.co.ke -d www.commrdrdenniswamalwa.co.ke
 ```
 
 ## 2B. Caddy
@@ -45,17 +47,22 @@ Append `deploy/Caddyfile.snippet` to the end of `/etc/caddy/Caddyfile`, then:
 caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
 ```
 
-## 3. DNS (at the domain registrar)
+## 3. DNS (at Truehost)
+
+For **commissionerwamalwa.co.ke**:
 
 | Type | Name | Value |
 |---|---|---|
 | A | `@` | `169.58.127.122` |
 | A | `www` | `169.58.127.122` |
 
-## 4. Old domain
+## 4. Old domain (commrdrdenniswamalwa.co.ke)
 
-Keep the old domain alive until it expires and point it to the new one, so links shared on WhatsApp
-and in the press keep working. Every old `/blog/…html` address is already mapped to its new page.
+Its nameservers currently point to Netlify, which has no records, so it shows nothing. Move its
+nameservers back to Truehost and add the same two A records (`@` and `www` → `169.58.127.122`). The
+server then forwards every old address to the new domain, e.g.
+`commrdrdenniswamalwa.co.ke/blog/x.html` → `commissionerwamalwa.co.ke/work/x/`. Keep it renewed for a
+year or two so links already shared on WhatsApp and in the press keep working.
 
 ## Updating the site later
 
@@ -65,7 +72,6 @@ Add a file under `content/work/` (see `docs/REVAMP-PLAN.md`), push, then on the 
 sh /srv/wamalwa/deploy/build.sh
 ```
 
-## Before launch: set the real domain
+## Domain
 
-`content/site.json → site_url` is used for share previews, the sitemap and canonical links. Set it to
-the registered domain (currently `https://www.drdenniswamalwa.co.ke`), then rebuild.
+The site is built for `https://commissionerwamalwa.co.ke` (`content/site.json → site_url`).
