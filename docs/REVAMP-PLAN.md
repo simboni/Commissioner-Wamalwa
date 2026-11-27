@@ -93,19 +93,28 @@ separately and **not** switched on here.
 
 ---
 
-## 4. Design direction
+## 4. Design direction — "The Public Record"
 
-- **Feel:** institutional, calm, credible — a statesman, not a campaign poster. Space and photography
-  carry the weight.
-- **Colour:** deep ink (#0E1726) and paper white, KNCHR gold (#E8B21E) as the single accent, a deep
-  Kenyan green (#0F5132) for "on the ground" place markers.
-- **Type:** Fraunces (serif, headlines — authority) + Inter (text — clarity), both self-hosted.
-- **Homepage first screen:** headline "On the ground. On the record.", the record in numbers
-  (engagements, counties, countries, years), and the three latest engagements with photos, dates
-  and places. The portrait is present but secondary — the work comes first.
-- **Motion:** subtle, purposeful (counters, reveals), disabled for users who prefer reduced motion.
+The first draft used the common template look (navy and gold, serif headline with one italic word,
+rounded cards, stat boxes). It was rejected as generic. The design now comes from the client's own
+line, *On the ground. On the record.* — the site **is** a public record:
 
----
+- **Numbered entries.** Every engagement is Entry No. 001–104, never renumbered. The homepage opens on
+  the front-page entry (photo with a red "On the record" stamp, date, place, GPS position, type) and
+  the Register beside it.
+- **The Route.** A real outline of Kenya with a red line tracing each journey from one engagement to the
+  next, in date order; circles sized by entries per county.
+- **Days on the record.** A calendar per year — one square per day, red on days spent on the work.
+- **The dockets.** Each focus area as a timeline strip; one mark per entry, so you see *when* the
+  Commissioner worked on intersex rights, reparations, detention…
+- **Contact sheet.** Field photographs as black film frames with entry numbers; greyscale until touched.
+- **The next entry could be yours.** The invite section shows the next record number (No. 105) in
+  outline — the request form is numbered the same way.
+- **Look.** Newsprint paper with grain, black ink, one stamp red. Big Shoulders Display (civic signage
+  type, condensed caps) for headlines, Source Serif for reading, IBM Plex Mono for record fields.
+  Square corners, ruled lines, a newspaper masthead and colophon. No gradients, no shadows, no pills.
+- **Motion.** The route draws itself, docket marks rise into place, numbers count up — all switched off
+  for visitors who prefer reduced motion.
 
 ## 5. Workflow
 
@@ -157,7 +166,7 @@ Then run `python3 src/build.py` (or let the server do it on `git pull`).
 | QA: 113 pages link-checked (0 broken), desktop + phone screenshots, no JS errors, no horizontal scroll on phone | Passed |
 
 Build: `pip install -r requirements.txt && python3 src/build.py` → `dist/` (≈1 s incremental).
-Launch: see `deploy/DEPLOY.md`. Pitch screenshots: `docs/pitch/`.
+Launch: see `deploy/DEPLOY.md`. Pitch screenshots: `docs/pitch/` (Public Record design).
 
 Page weight: homepage HTML 63 KB, CSS 34 KB, JS 10 KB, fonts 137 KB; first load on a phone ≈ 0.8 MB
 including the lead photograph (before gzip on the server).

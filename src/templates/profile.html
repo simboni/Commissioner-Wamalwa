@@ -2,66 +2,55 @@
 {% from "_macros.html" import icon, img %}
 {% block body_class %}page-profile{% endblock %}
 {% block main %}
-<section class="page-hero page-hero--ink profile-hero">
-  <div class="wrap profile-hero-grid">
-    <div>
-      <p class="kicker">Profile</p>
-      <h1>{{ site.full_name }}</h1>
-      <p class="lede">{{ site.title }}</p>
-      <blockquote class="pull pull--light">“{{ site.quote }}”</blockquote>
-      <div class="hero-cta">
-        <a class="btn btn--gold" href="/press/">Press kit {{ icon("download") }}</a>
-        <a class="btn btn--ghost" href="/engage/">Invite to speak</a>
-      </div>
-    </div>
-    <figure class="portrait portrait--hero">{{ img(site.portrait, site.portrait_alt, "(min-width: 900px) 38vw, 100vw", eager=True) }}</figure>
-  </div>
-</section>
-<section class="section">
-  <div class="wrap profile-layout">
-    <div class="prose prose--lead">
-      <h2>Biography</h2>
-      {% for para in site.bio_long %}<p>{{ para }}</p>{% endfor %}
-    </div>
-    <aside>
-      <dl class="record record--stack">
-        {% for r in site.record %}<div><dd>{{ r.value }}</dd><dt>{{ r.label }}</dt></div>{% endfor %}
-      </dl>
-    </aside>
-  </div>
-</section>
-<section class="section section--paper">
+<section class="page-head">
   <div class="wrap">
-    <header class="section-head"><div><p class="kicker">Current roles</p><h2>Serving today</h2></div></header>
-    <div class="role-grid">
-      {% for r in site.roles %}<div class="role-card"><h3>{{ r.role }}</h3><p class="org">{{ r.org }}</p><p>{{ r.note }}</p></div>{% endfor %}
+    <p class="label"><span class="label-red">§ The Commissioner</span> File</p>
+    <h1>Dennis <em>Wamalwa</em></h1>
+    <p class="standfirst">{{ site.full_name }} — {{ site.title }}.</p>
+  </div>
+</section>
+<section class="sec sec--ink">
+  <div class="wrap file">
+    <figure class="file-photo">
+      {{ img(site.portrait, site.portrait_alt, "(min-width: 900px) 34vw, 100vw", eager=True) }}
+      <figcaption>Fig. 1 — {{ site.portrait_alt }}.</figcaption>
+    </figure>
+    <div class="file-body">
+      <blockquote class="quote">“{{ site.quote }}”</blockquote>
+      <dl class="fields fields--file">
+        {% for r in site.roles %}<div><dt>{{ "Office" if loop.first else "Also" }}</dt><dd>{{ r.role }}, {{ r.org }}</dd></div>{% endfor %}
+        {% for r in site.record %}<div><dt>Record</dt><dd><b>{{ r.value }}</b> {{ r.label }}</dd></div>{% endfor %}
+      </dl>
+      <div class="next-actions"><a class="btn btn--line go--light" style="color:var(--paper);border-color:var(--paper)" href="/press/">{{ icon("download") }} Press kit</a><a class="btn" style="background:var(--red);border-color:var(--red)" href="/engage/">Invite →</a></div>
     </div>
   </div>
 </section>
-<section class="section">
-  <div class="wrap two-col two-col--wide">
-    <div>
-      <header class="section-head"><div><p class="kicker">Career</p><h2>Two decades in the field</h2></div></header>
-      <ol class="timeline">
-        {% for c in site.career %}
-        <li><span class="tl-years">{{ c.years }}</span><div><h3>{{ c.role }}</h3><p class="org">{{ c.org }}</p><p>{{ c.detail }}</p></div></li>
-        {% endfor %}
-      </ol>
-    </div>
-    <div>
-      <header class="section-head"><div><p class="kicker">Education</p><h2>Scholarship</h2></div></header>
-      <ul class="edu">
-        {% for e in site.education %}<li><h3>{{ e.award }}</h3><p>{{ e.school }}</p><small>{{ e.years }}</small></li>{% endfor %}
-      </ul>
-      <h2 class="mt">Research &amp; expertise</h2>
-      <ul class="chips">{% for r in site.research %}<li><span>{{ r }}</span></li>{% endfor %}</ul>
-    </div>
+<section class="sec">
+  <div class="wrap">
+    <header class="sec-head"><span class="sec-no">§1</span><h2>Biography</h2></header>
+    <div class="bio">{% for para in site.bio_long %}<p>{{ para }}</p>{% endfor %}</div>
   </div>
 </section>
-<section class="cta-band">
-  <div class="wrap cta-inner">
-    <div><h2>See the record behind the profile.</h2><p>{{ stats.engagements }} documented engagements across {{ stats.counties }} counties.</p></div>
-    <div class="cta-actions"><a class="btn btn--gold" href="/work/">See the work {{ icon("arrow") }}</a></div>
+<section class="sec sec--rule">
+  <div class="wrap">
+    <header class="sec-head"><span class="sec-no">§2</span><h2>Service record</h2><p>From street children in Nairobi to a constitutional commission.</p></header>
+    <ol class="cv">
+      {% for c in site.career %}<li><span class="yrs">{{ c.years }}</span><div><h3>{{ c.role }}</h3><p class="org">{{ c.org }}</p><p>{{ c.detail }}</p></div></li>{% endfor %}
+    </ol>
+  </div>
+</section>
+<section class="sec sec--rule">
+  <div class="wrap two">
+    <div>
+      <h2 class="h-label">Education</h2>
+      <ol class="cv">{% for e in site.education %}<li><span class="yrs">{{ e.years }}</span><div><h3>{{ e.award }}</h3><p class="org">{{ e.school }}</p></div></li>{% endfor %}</ol>
+    </div>
+    <div>
+      <h2 class="h-label">Research &amp; expertise</h2>
+      <ul class="tags">{% for r in site.research %}<li>{{ r }}</li>{% endfor %}</ul>
+      <h2 class="h-label" style="margin-top:2.5rem">Current roles</h2>
+      <ol class="cv">{% for r in site.roles %}<li><span class="yrs">Now</span><div><h3>{{ r.role }}</h3><p class="org">{{ r.org }}</p><p>{{ r.note }}</p></div></li>{% endfor %}</ol>
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -4,7 +4,7 @@
   var doc = document, root = doc.documentElement;
   root.classList.add("js");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+  function all(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
 
   /* Mobile menu */
   var toggle = doc.querySelector("[data-nav-toggle]");
@@ -36,18 +36,27 @@
   }
 
   /* Reveal on scroll + counters when visible */
-  var revealSel = ".section .card, .focus, .section-head, .kmap, .timeline li, .role-card, .bars, .copy-box, .voice, .profile-teaser > *";
+  var revealSel = ".sec-head, .frame, .cv li, .clips li, .copy-box, .county-ledger, .file > *";
+  all("[data-ago]").forEach(function (el) {
+    var d = new Date(el.getAttribute("datetime") + "T00:00:00"), n = Math.floor((Date.now() - d) / 864e5);
+    if (n >= 0) el.textContent += n === 0 ? " · today" : " · " + n + (n === 1 ? " day ago" : " days ago");
+  });
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         var el = en.target;
-        if (el.hasAttribute("data-count")) countUp(el); else el.classList.add("in");
+        if (el.hasAttribute("data-count")) countUp(el);
+        else if (el.hasAttribute("data-route")) el.classList.add("drawn");
+        else el.classList.add("in");
         io.unobserve(el);
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
-    if (!reduce) $$(revealSel).forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
-    $$("[data-count]").forEach(function (el) { io.observe(el); });
+    if (!reduce) all(revealSel).forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
+    all("[data-count], [data-route], .strip").forEach(function (el) { io.observe(el); });
+  } else {
+    all("[data-route]").forEach(function (el) { el.classList.add("drawn"); });
+    all(".strip").forEach(function (el) { el.classList.add("in"); });
   }
 
   /* Copy buttons */
@@ -56,7 +65,7 @@
       btn.classList.add("copied");
       var old = btn.getAttribute("data-label") || btn.innerHTML;
       btn.setAttribute("data-label", old);
-      if (btn.classList.contains("btn")) btn.textContent = "Copied ✓";
+      if (btn.classList.contains("btn")) btn.textContent = "Copied";
       setTimeout(function () { btn.classList.remove("copied"); btn.innerHTML = old; }, 1800);
     }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () {});
@@ -68,17 +77,17 @@
       ta.remove();
     }
   }
-  $$("[data-copy]").forEach(function (b) {
+  all("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) {
         navigator.share({ title: doc.title, url: b.getAttribute("data-copy") }).catch(function () {});
       } else copyText(b.getAttribute("data-copy"), b);
     });
   });
-  $$("[data-copy-from]").forEach(function (b) {
+  all("[data-copy-from]").forEach(function (b) {
     b.addEventListener("click", function () {
       var src = b.parentNode.querySelector("[data-copy-src]");
-      var text = $$("p", src).length ? $$("p", src).map(function (p) { return p.textContent.trim(); }).join("\n\n") : src.textContent.trim();
+      var text = all("p", src).length ? all("p", src).map(function (p) { return p.textContent.trim(); }).join("\n\n") : src.textContent.trim();
       copyText(text, b);
     });
   });
@@ -93,11 +102,11 @@
       bySlug[r.s] = r;
     });
     var form = work.querySelector("[data-filters]");
-    var cards = $$(".year-group .card");
-    var groups = $$("[data-year-group]");
+    var cards = all(".year-group .row");
+    var groups = all("[data-year-group]");
     var label = work.querySelector("[data-count-label]");
     var empty = doc.querySelector("[data-empty]");
-    var resets = $$("[data-reset]");
+    var resets = all("[data-reset]");
     var fields = ["q", "kind", "theme", "county", "country", "year"];
 
     function state() {
@@ -118,9 +127,9 @@
         c.hidden = !ok;
         if (ok) shown++;
       });
-      groups.forEach(function (g) { g.hidden = !g.querySelector(".card:not([hidden])"); });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".row:not([hidden])"); });
       var any = fields.some(function (f) { return s[f]; });
-      label.textContent = shown + (shown === 1 ? " engagement" : " engagements") + (any ? " match" : "");
+      label.textContent = shown + (shown === 1 ? " entry" : " entries") + (any ? " match" : "");
       empty.hidden = shown > 0;
       resets.forEach(function (b) { b.hidden = !any; });
       fields.slice(1).forEach(function (f) { form.elements[f].classList.toggle("on", !!s[f]); });
@@ -136,7 +145,7 @@
       var v = params.get(f);
       if (!v) return;
       var el = form.elements[f];
-      if (el.tagName === "SELECT" && !$$("option", el).some(function (o) { return (o.value || o.text) === v; })) {
+      if (el.tagName === "SELECT" && !all("option", el).some(function (o) { return (o.value || o.text) === v; })) {
         var o = doc.createElement("option"); o.value = v; o.text = v; el.appendChild(o);
       }
       el.value = v;
@@ -152,7 +161,7 @@
   /* Gallery lightbox */
   var box = doc.querySelector("[data-lightbox-box]");
   if (box) {
-    var links = $$("[data-lightbox]"), cur = 0, lastFocus = null;
+    var links = all("[data-lightbox]"), cur = 0, lastFocus = null;
     var bimg = box.querySelector("[data-lb-img]"), bcap = box.querySelector("[data-lb-cap]"), blink = box.querySelector("[data-lb-link]");
     function show(i) {
       cur = (i + links.length) % links.length;
@@ -191,7 +200,7 @@
   var eng = doc.querySelector("[data-engage]");
   if (eng) {
     var via = "whatsapp";
-    $$("[data-via]", eng).forEach(function (b) { b.addEventListener("click", function () { via = b.getAttribute("data-via"); }); });
+    all("[data-via]", eng).forEach(function (b) { b.addEventListener("click", function () { via = b.getAttribute("data-via"); }); });
     eng.addEventListener("submit", function (e) {
       e.preventDefault();
       var f = eng.elements, type = (eng.querySelector("input[name=type]:checked") || {}).value || "Request";

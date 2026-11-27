@@ -2,40 +2,40 @@
 {% from "_macros.html" import icon, img %}
 {% block body_class %}page-press{% endblock %}
 {% block main %}
-<section class="page-hero">
+<section class="page-head">
   <div class="wrap">
-    <p class="kicker">Press kit</p>
-    <h1>Everything a journalist or event host needs</h1>
-    <p class="lede">Approved biographies, official photographs and the correct name and title — ready to copy.</p>
+    <p class="label"><span class="label-red">§ Press</span> For journalists, producers and event hosts</p>
+    <h1>Press <em>kit</em></h1>
+    <p class="standfirst">Approved biographies, official photographs and the correct name and title — ready to copy.</p>
   </div>
 </section>
-<section class="section section--tight">
+<section class="sec">
   <div class="wrap press-grid">
     <div class="copy-box">
-      <h2>Name &amp; title</h2>
+      <h2 class="h-label">Name &amp; title</h2>
       <p data-copy-src>{{ site.full_name }}, {{ site.title }}</p>
-      <button type="button" class="btn btn--sm btn--outline" data-copy-from>{{ icon("copy") }} Copy</button>
+      <button type="button" class="btn btn--sm" data-copy-from>{{ icon("copy") }} Copy</button>
     </div>
     <div class="copy-box">
-      <h2>Introduction (for MCs)</h2>
+      <h2 class="h-label">Introduction, for MCs</h2>
       <p data-copy-src>Please welcome Commissioner Dr. Dennis Wamalwa of the Kenya National Commission on Human Rights — a governance expert, counsellor and human-rights defender with more than twenty years of service, from street children in Nairobi to victims of conflict and those in detention.</p>
-      <button type="button" class="btn btn--sm btn--outline" data-copy-from>{{ icon("copy") }} Copy</button>
+      <button type="button" class="btn btn--sm" data-copy-from>{{ icon("copy") }} Copy</button>
     </div>
     <div class="copy-box copy-box--wide">
-      <h2>Short biography <small>(~{{ site.bio_short.split() | length }} words)</small></h2>
+      <h2 class="h-label">Short biography <small>(~{{ site.bio_short.split() | length }} words)</small></h2>
       <p data-copy-src>{{ site.bio_short }}</p>
-      <button type="button" class="btn btn--sm btn--outline" data-copy-from>{{ icon("copy") }} Copy</button>
+      <button type="button" class="btn btn--sm" data-copy-from>{{ icon("copy") }} Copy</button>
     </div>
     <div class="copy-box copy-box--wide">
-      <h2>Full biography</h2>
+      <h2 class="h-label">Full biography</h2>
       <div data-copy-src>{% for para in site.bio_long %}<p>{{ para }}</p>{% endfor %}</div>
-      <button type="button" class="btn btn--sm btn--outline" data-copy-from>{{ icon("copy") }} Copy</button>
+      <button type="button" class="btn btn--sm" data-copy-from>{{ icon("copy") }} Copy</button>
     </div>
   </div>
 </section>
-<section class="section section--paper">
+<section class="sec sec--rule">
   <div class="wrap">
-    <header class="section-head"><div><p class="kicker">Photographs</p><h2>Official &amp; field photography</h2></div></header>
+    <header class="sec-head"><span class="sec-no">§</span><h2>Photographs</h2><p>Official and field photography, full resolution.</p></header>
     <div class="photo-grid">
       {% for ph in press_photos %}
       {% set pic = picture(ph, "", 1600) %}
@@ -48,10 +48,10 @@
     <p class="note">Photographs may be used for editorial coverage of the Commissioner's work. Please credit "Office of Commissioner Dr. Dennis Wamalwa".</p>
   </div>
 </section>
-<section class="section">
-  <div class="wrap two-col">
+<section class="sec sec--rule">
+  <div class="wrap two">
     <div>
-      <h2>Media contact</h2>
+      <h2 class="h-label">Media contact</h2>
       <ul class="contact-list">
         <li>{{ icon("whatsapp") }}<a href="https://wa.me/{{ site.contact.whatsapp }}" rel="noopener">WhatsApp the office</a></li>
         {% for ph in site.contact.phones %}<li>{{ icon("phone") }}<a href="tel:{{ ph | replace(' ', '') }}">{{ ph }}</a></li>{% endfor %}
@@ -59,7 +59,7 @@
       </ul>
     </div>
     <div>
-      <h2>Style notes</h2>
+      <h2 class="h-label">Style notes</h2>
       <ul class="ticks">
         <li>First reference: <b>Commissioner Dr. Dennis Wamalwa</b>. After that: <b>Dr. Wamalwa</b> or <b>the Commissioner</b>.</li>
         <li>The Commission: <b>Kenya National Commission on Human Rights (KNCHR)</b>, established under Article 59 of the Constitution.</li>

@@ -26,7 +26,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kenya import ABBR, grid  # noqa: E402
+from kenya import ABBR, CENTROIDS, grid  # noqa: E402
+from datetime import timedelta
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -225,6 +226,26 @@ def main() -> None:
         p["intl"] = bool(p["countries"])
         p["photo"] = bool(p["cover"]) and not p["cover"].lower().endswith(".svg") and (ROOT / p["cover"]).exists()
 
+    # The record: permanent entry numbers (oldest = 001), coordinates, map positions.
+    outline = json.loads((SRC / "kenya_outline.json").read_text())
+    lon0, lat0 = outline["origin"]
+    sc = outline["scale"]
+
+    def xy(county):
+        lon, lat = CENTROIDS[county]
+        return round((lon - lon0) * sc, 1), round((lat0 - lat) * sc, 1)
+
+    def coords(county):
+        lon, lat = CENTROIDS[county]
+        return f"{abs(lat):.2f}°{'N' if lat >= 0 else 'S'} {lon:.2f}°E"
+
+    total = len(posts)
+    for i, p in enumerate(posts):
+        p["no"] = f"{total - i:03d}"
+        c0 = p["counties"][0] if p["counties"] and p["counties"][0] in CENTROIDS else None
+        p["coords"] = coords(c0) if c0 else ("International" if p["countries"] else "Kenya — national")
+        p["xy"] = xy(c0) if c0 else None
+
     counties = Counter(c for p in posts for c in p["counties"])
     countries = Counter(c for p in posts for c in p["countries"])
     themes = Counter(t for p in posts for t in p["themes"])
@@ -243,6 +264,52 @@ def main() -> None:
         level = 0 if n == 0 else (1 if n == 1 else (2 if n <= 3 else 3))
         tiles.append({"name": name, "abbr": ABBR[name], "col": col + 1, "row": row + 1, "n": n, "level": level,
                       "slug": name})
+    # Route: every Kenyan engagement in date order, as one continuous line.
+    route_pts = [p["xy"] for p in reversed(posts) if p["xy"]]
+    route_d = "M" + "L".join(f"{x} {y}" for x, y in route_pts) if route_pts else ""
+    dots = sorted(({"name": c, "n": n, "x": xy(c)[0], "y": xy(c)[1], "abbr": ABBR[c],
+                    "last": next(p["date_human"] for p in posts if c in p["counties"])}
+                   for c, n in counties.items() if c in CENTROIDS), key=lambda d: -d["n"])
+    kmap = {"path": outline["path"], "viewBox": outline["viewBox"], "route": route_d, "dots": dots,
+            "legs": max(0, len(route_pts) - 1)}
+
+    # Days on the record: one square per day, filled when there is an entry.
+    by_day = {}
+    for p in posts:
+        if p["date"]:
+            by_day.setdefault(p["date"], []).append(p)
+    cal = []
+    for y in sorted({p["year"] for p in posts if p["year"]}, reverse=True):
+        d0 = date(int(y), 1, 1)
+        start = d0 - timedelta(days=d0.weekday())
+        weeks, d = [], start
+        while d.year <= int(y) and not (d.year == int(y) and d > date(int(y), 12, 31)):
+            week = []
+            for _ in range(7):
+                iso = d.isoformat()
+                week.append({"d": iso, "in": d.year == int(y), "posts": by_day.get(iso, []),
+                             "future": d > date.today()})
+                d += timedelta(days=1)
+            weeks.append(week)
+            if d.year > int(y):
+                break
+        cal.append({"year": y, "weeks": weeks, "days": sum(1 for k in by_day if k.startswith(y))})
+    field_days = len(by_day)
+
+    # Dockets: each focus area as a strip of ticks across the timeline (one tick = one entry).
+    dated = [p for p in posts if p["date"]]
+    t0d, t1d = date.fromisoformat(dated[-1]["date"]), date.fromisoformat(dated[0]["date"])
+    span = max(1, (t1d - t0d).days)
+    blurb = {f["theme"]: f["text"] for f in site["focus"]}
+    dockets = []
+    for i, (theme, n) in enumerate(Counter(t for p in posts for t in p["themes"]).most_common(), 1):
+        items = [p for p in dated if theme in p["themes"]]
+        dockets.append({"no": f"{i:02d}", "theme": theme, "n": n, "text": blurb.get(theme, ""), "latest": items[0],
+                        "ticks": [{"pct": round((date.fromisoformat(p["date"]) - t0d).days / span * 100, 2),
+                                   "url": p["url"], "title": p["title"], "no": p["no"]} for p in items]})
+    axis = [{"y": y, "pct": round((date(int(y), 1, 1) - t0d).days / span * 100, 2)}
+            for y in range(t0d.year + 1, t1d.year + 1)]
+
     map_cols = max(t["col"] for t in tiles)
     map_rows = max(t["row"] for t in tiles)
 
@@ -265,10 +332,14 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html_text, encoding="utf-8")
 
+    common: dict = {}
+
     def render(tpl: str, rel: str, **ctx) -> None:
         url = "/" + rel.replace("index.html", "")
         ctx.setdefault("canonical", base + url)
         ctx.setdefault("og_image", base + (og_image(site["portrait"]) or ""))
+        for k, v in common.items():
+            ctx.setdefault(k, v)
         write(rel, env.get_template(tpl).render(page_url=url, **ctx))
 
     # Lead stories for the homepage: most recent, preferring big photos for the lead slot.
@@ -284,12 +355,13 @@ def main() -> None:
     media_posts = [p for p in posts if p["kind"] == "Media" or p["audio"]]
     audio_post = next((p for p in posts if p["audio"]), None)
 
-    common = dict(counties=counties, countries=countries, tiles=tiles, map_cols=map_cols, map_rows=map_rows,
-                  themes=themes, kinds_count=kinds, years=sorted(years.items()), max_year=max(years.values()) if years else 1)
+    common.update(dockets=dockets, axis=axis, t0=t0d.isoformat(), kmap=kmap, cal=cal, field_days=field_days, counties=counties, countries=countries, tiles=tiles, map_cols=map_cols, map_rows=map_rows,
+                  themes=themes, kinds_count=kinds, years=sorted(years.items()), max_year=max(years.values()) if years else 1, latest=posts[0])
 
-    render("home.html", "index.html", lead=lead, side=side, more=more, focus=focus, audio_post=audio_post,
+    posts_recent = [p for p in posts if p is not lead][:8]
+    render("home.html", "index.html", posts=posts, posts_recent=posts_recent, lead=lead, side=side, more=more, focus=focus, audio_post=audio_post,
            title=f"{site['name']} — {site['title']}", description=site["promise"],
-           og_image=base + (og_image(lead["cover"]) or og_image(site["portrait"])), **common)
+           og_image=base + (og_image(lead["cover"]) or og_image(site["portrait"])))
 
     # Work hub + search index
     index = [{"s": p["slug"], "t": p["title"], "d": p["date"], "y": p["year"], "k": p["kind"],
@@ -297,7 +369,7 @@ def main() -> None:
     render("work.html", "work/index.html", posts=posts, index_json=json.dumps(index, ensure_ascii=False),
            title=f"The Work — {site['name']}",
            description=f"{len(posts)} documented engagements across {len(counties)} counties and {len(countries)} countries.",
-           **common)
+           )
 
     for i, p in enumerate(posts):
         related = [q for q in posts if q is not p and (set(q["themes"]) & set(p["themes"]))][:3]
@@ -309,7 +381,7 @@ def main() -> None:
 
     render("impact.html", "impact/index.html", title=f"Impact & Reach — {site['name']}",
            description=f"Where the work happens: {len(counties)} counties in Kenya and {len(countries)} countries.",
-           focus=focus, posts=posts, **common)
+           focus=focus, posts=posts)
     render("profile.html", "profile/index.html", title=f"Profile — {site['full_name']}",
            description=site["bio_short"])
     render("media.html", "media/index.html", media_posts=media_posts, audio_post=audio_post, coverage=COVERAGE,

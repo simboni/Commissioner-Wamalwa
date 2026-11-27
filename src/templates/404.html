@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon %}
 {% block main %}
-<section class="page-hero page-hero--ink notfound">
+<section class="page-head" style="min-height:55vh">
   <div class="wrap">
-    <p class="kicker">404</p>
-    <h1>That page isn't here.</h1>
-    <p class="lede">It may have moved when the site was rebuilt. The work is all still on the record.</p>
-    <div class="hero-cta"><a class="btn btn--gold" href="/work/">See the work {{ icon("arrow") }}</a><a class="btn btn--ghost" href="/">Home</a></div>
+    <p class="label"><span class="label-red">Error 404</span> Not on the record</p>
+    <h1>No such <em>entry</em></h1>
+    <p class="standfirst">This page may have moved when the record was rebuilt. Every entry is still in the Register.</p>
+    <p><a class="go" href="/work/">Open the Register →</a></p>
   </div>
 </section>
 {% endblock %}

@@ -37,19 +37,90 @@
 {%- endif -%}
 {%- endmacro %}
 
-{% macro place(p) -%}
-<span class="place">{{ icon("pin") }}{{ p.place }}{% if p.place_extra %} <span class="muted">+{{ p.place_extra }}</span>{% endif %}</span>
+{% macro stamp(top, mid, bottom, cls="") -%}
+<span class="stamp {{ cls }}" aria-hidden="true"><span class="stamp-top">{{ top }}</span><b class="stamp-mid">{{ mid }}</b><span class="stamp-bot">{{ bottom }}</span></span>
 {%- endmacro %}
 
-{% macro card(p, size="md", sizes="(min-width: 900px) 33vw, 100vw") -%}
-<article class="card card--{{ size }}" data-slug="{{ p.slug }}">
-  <a class="card-link" href="{{ p.url }}" aria-label="{{ p.title }}"></a>
-  {% if p.photo %}<div class="card-media">{{ img(p.cover, "", sizes, max_w=960 if size != "lg" else 1600) }}<span class="kind kind--{{ p.kind_icon }}">{{ icon(p.kind_icon) }}{{ p.kind }}</span></div>
-  {% else %}<div class="card-media card-type type--{{ p.kind_icon }}" aria-hidden="true"><span class="kind kind--{{ p.kind_icon }}">{{ icon(p.kind_icon) }}{{ p.kind }}</span>{{ icon(p.kind_icon, "type-icon") }}<span class="type-place">{{ p.place }}</span><span class="type-year">{{ p.date_human }}</span></div>{% endif %}
-  <div class="card-body">
-    <div class="card-meta"><time datetime="{{ p.date }}">{{ p.date_human }}</time>{{ place(p) }}</div>
-    <h3 class="card-title">{{ p.title }}</h3>
-    {% if size != "sm" %}<p class="card-excerpt">{{ p.excerpt }}</p>{% endif %}
+{% macro row(p, thumb=True) -%}
+<li class="row" data-slug="{{ p.slug }}">
+  <a href="{{ p.url }}">
+    <span class="row-no">{{ p.no }}</span>
+    <time class="row-date" datetime="{{ p.date }}">{{ p.date_human }}</time>
+    <span class="row-title">{{ p.title }}</span>
+    <span class="row-place">{{ p.place }}{% if p.place_extra %} +{{ p.place_extra }}{% endif %}</span>
+    <span class="row-kind">{{ p.kind }}</span>
+    {% if thumb %}<span class="row-thumb">{% if p.photo %}{{ img(p.cover, "", "120px", max_w=480) }}{% endif %}</span>{% endif %}
+  </a>
+</li>
+{%- endmacro %}
+
+{% macro frame(p, sizes="(min-width: 900px) 33vw, 50vw") -%}
+<a class="frame" href="{{ p.url }}">
+  <span class="frame-img">{{ img(p.cover, "", sizes, max_w=960) }}</span>
+  <span class="frame-label"><b>No. {{ p.no }}</b><span>{{ p.date_human }} · {{ p.place }}</span></span>
+  <span class="frame-title">{{ p.title }}</span>
+</a>
+{%- endmacro %}
+
+{% macro route_map(kmap, big=False) -%}
+<figure class="route{% if big %} route--big{% endif %}">
+  <svg viewBox="{{ kmap.viewBox }}" role="img" aria-labelledby="route-t">
+    <title id="route-t">Map of Kenya tracing the Commissioner's engagements in date order across {{ kmap.dots | length }} counties</title>
+    <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" class="hatch"/></pattern></defs>
+    <path class="land" d="{{ kmap.path }}"/>
+    <path class="land-hatch" d="{{ kmap.path }}" fill="url(#hatch)"/>
+    <path class="route-line" d="{{ kmap.route }}" pathLength="1000" data-route/>
+    {% for d in kmap.dots %}
+    <a href="/work/?county={{ d.name | urlencode }}" class="pin"><title>{{ d.name }}: {{ d.n }} {{ "entry" if d.n == 1 else "entries" }}</title>
+      <circle cx="{{ d.x }}" cy="{{ d.y }}" r="{{ 5 + (d.n ** 0.5) * 3.2 }}"/>
+      {% if d.n >= 2 or big %}<text x="{{ d.x + 9 + (d.n ** 0.5) * 3.2 }}" y="{{ d.y + 5 }}">{{ d.name | upper }} {{ d.n }}</text>{% endif %}
+    </a>
+    {% endfor %}
+  </svg>
+  <figcaption><b>The route.</b> Every line is a journey from one engagement to the next, in the order they happened — {{ kmap.legs }} legs across {{ kmap.dots | length }} counties. Circle size shows entries per county.</figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro calendar(cal) -%}
+<div class="cal">
+  {% for y in cal %}
+  <div class="cal-year">
+    <div class="cal-head"><b>{{ y.year }}</b><span>{{ y.days }} field days</span></div>
+    <div class="cal-grid" style="--weeks: {{ y.weeks | length }}">
+      {% for w in y.weeks %}{% for d in w %}
+      {%- if not d.in %}<i class="d d--out"></i>
+      {%- elif d.posts %}<a class="d d--on{% if d.posts | length > 1 %} d--many{% endif %}" href="{{ d.posts[0].url }}" title="{{ d.d | human_date }} — No. {{ d.posts[0].no }}: {{ d.posts[0].title }}"></a>
+      {%- elif d.future %}<i class="d d--future"></i>
+      {%- else %}<i class="d"></i>{% endif %}
+      {%- endfor %}{% endfor %}
+    </div>
   </div>
-</article>
+  {% endfor %}
+  <p class="cal-key"><i class="d"></i> a day <i class="d d--on"></i> a day on the record <i class="d d--many"></i> more than one entry</p>
+</div>
+{%- endmacro %}
+
+{% macro docket_list(dockets, axis, limit=99) -%}
+<ol class="dockets">
+  {% for k in dockets[:limit] %}
+  <li class="docket">
+    <a class="docket-head" href="/work/?theme={{ k.theme | urlencode }}"><span class="docket-no">{{ k.no }}</span><span class="docket-name">{{ k.theme }}</span><span class="docket-n">{{ k.n }}</span></a>
+    <div class="strip">
+      {% for a in axis %}<span class="axis" style="left: {{ a.pct }}%">{% if loop.first or true %}<small>{{ a.y }}</small>{% endif %}</span>{% endfor %}
+      {% for t in k.ticks %}<a class="tick" href="{{ t.url }}" style="left: {{ t.pct }}%" title="No. {{ t.no }} — {{ t.title }}"></a>{% endfor %}
+    </div>
+    {% if k.text %}<p class="docket-text">{{ k.text }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro fields(p) -%}
+<dl class="fields">
+  <div><dt>Entry</dt><dd>No. {{ p.no }}</dd></div>
+  <div><dt>Date</dt><dd><time datetime="{{ p.date }}">{{ p.date_human }}</time></dd></div>
+  <div><dt>Place</dt><dd>{{ (p.counties + p.countries) | join(", ") or "Kenya" }}</dd></div>
+  <div><dt>Position</dt><dd>{{ p.coords }}</dd></div>
+  <div><dt>Type</dt><dd>{{ p.kind }}</dd></div>
+</dl>
 {%- endmacro %}
