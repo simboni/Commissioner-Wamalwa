@@ -466,3 +466,10 @@ a.d:hover{background:var(--ink);transform:scale(1.6)}
   .prose a[href^="http"]::after{content:" (" attr(href) ")";font-size:.8em}
 }
 .js .strip.in .tick:nth-child(3n){transition-delay:.05s}.js .strip.in .tick:nth-child(3n+1){transition-delay:.12s}.js .strip.in .tick:nth-child(3n+2){transition-delay:.2s}
+/* Story extras: byline and photo rows */
+.prose .byline{font:500 .74rem/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border-top:2px solid var(--ink);border-bottom:1px solid var(--hair);padding:.6rem 0;margin:0 0 1.75rem}
+.prose .photo-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin:1.75rem 0 .5rem}
+.prose .photo-row figure{margin:0}
+.prose .photo-row img{margin:0;width:100%;aspect-ratio:1;object-fit:cover}
+.prose .photo-row-caption{font:500 .7rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:1.75rem}
+.lead-photo img{object-position:50% 30%}
